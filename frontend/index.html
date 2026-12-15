@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#243A64" />
+    <meta
+      name="description"
+      content="ALEXA — the Air University Learning & EXploration Assistant. Study with your documents, knowledge library and a private AI companion."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/jpeg" href="/logo/au-logo.jpeg" />
+    <link rel="apple-touch-icon" href="/logo/au-logo.jpeg" />
+    <title>ALEXA · Air University Learning & EXploration Assistant</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('alexa-ui');
+          var theme = 'light';
+          if (stored) {
+            var parsed = JSON.parse(stored);
+            var mode = parsed && parsed.state && parsed.state.theme;
+            if (mode === 'dark') theme = 'dark';
+            else if (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+            if (parsed && parsed.state) {
+              document.documentElement.dataset.glass = parsed.state.glassTransparency || 'medium';
+              document.documentElement.dataset.motion = parsed.state.animationIntensity || 'full';
+              document.documentElement.dataset.textScale = parsed.state.textScale || 'default';
+            }
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            theme = 'dark';
+          }
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <div style="padding: 2rem; font-family: system-ui; color: #243a64">
+        ALEXA needs JavaScript enabled to run.
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
