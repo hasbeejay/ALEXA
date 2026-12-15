@@ -1,0 +1,10 @@
+# Optional AI / RAG dependencies.
+# ALEXA runs fully without these (development mode). Install them when you are
+# ready to enable local embeddings and the ChromaDB vector store:
+#
+#   pip install -r requirements-ai.txt
+#
+# If ChromaDB or sentence-transformers are not installed, ALEXA automatically
+# falls back to a JSON vector store and a deterministic local-hash embedder.
+chromadb>=0.5
+sentence-transformers>=3.0

@@ -1,0 +1,64 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: alexa
+      POSTGRES_USER: alexa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-alexa-local-password}
+    volumes:
+      - alexa-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alexa -d alexa"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      args:
+        # Set to "true" to install ChromaDB + sentence-transformers in the image.
+        INSTALL_AI: ${INSTALL_AI:-false}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${ALEXA_PORT:-8000}:8000"
+    environment:
+      ENVIRONMENT: production
+      DEBUG: "false"
+      DATABASE_URL: postgresql+psycopg://alexa:${POSTGRES_PASSWORD:-alexa-local-password}@db:5432/alexa
+      STORAGE_DIR: /app/storage
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8000}
+      # Live AI is opt-in. Leave LLM_PROVIDER=none for honest development mode.
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1}
+      # Explicit egress proxy for AI calls from inside the container (optional).
+      AI_PROXY_URL: ${DOCKER_AI_PROXY_URL:-}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-auto}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+      GEMINI_EMBEDDING_DIMENSIONS: ${GEMINI_EMBEDDING_DIMENSIONS:-768}
+      VECTOR_STORE: ${VECTOR_STORE:-auto}
+      # Optional first-run provisioning. Both steps are idempotent.
+      BOOTSTRAP_USERNAME: ${BOOTSTRAP_USERNAME:-}
+      BOOTSTRAP_PASSWORD: ${BOOTSTRAP_PASSWORD:-}
+      BOOTSTRAP_DISPLAY_NAME: ${BOOTSTRAP_DISPLAY_NAME:-}
+      BOOTSTRAP_ROLE: ${BOOTSTRAP_ROLE:-administrator}
+      AUTO_IMPORT_CORPUS: ${AUTO_IMPORT_CORPUS:-true}
+      CORPUS_FILE: /app/corpus/AU_Islamabad_Complete_Guide.xlsx
+    volumes:
+      - alexa-storage:/app/storage
+
+volumes:
+  alexa-postgres:
+  alexa-storage:
