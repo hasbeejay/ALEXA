@@ -26,7 +26,7 @@ const statusColor: Record<AssistantState, string> = {
 
 const avatarNames: Record<AvatarId, string> = {
   female: 'Ayesha',
-  male: 'Ali',
+  male: 'Taimur',
 };
 
 function avatarSources(chosen: AvatarId) {
@@ -180,7 +180,7 @@ export function AvatarPicker({
 }) {
   const options: Array<{ id: AvatarId; name: string; description: string }> = [
     { id: 'female', name: 'Ayesha', description: 'Warm, poised and encouraging' },
-    { id: 'male', name: 'Ali', description: 'Confident, direct and practical' },
+    { id: 'male', name: 'Taimur', description: 'Confident, direct and practical' },
   ];
   return (
     <div className="grid gap-3 sm:grid-cols-2">
